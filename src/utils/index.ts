@@ -11,3 +11,7 @@ export { Hashable, hash, HashString } from "./hashing";
 export { clone } from "./basicFns";
 
 export { getUniqueIntGenerator, getSequentialKey } from "./misc";
+
+export { DateTimeString, DateStringShort, DateStringLong, dateStringLong, dateTimeString, dateString, yyyymmdd } from "./dates";
+
+export { capitalize } from "./string";

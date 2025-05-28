@@ -1,6 +1,6 @@
 import { Assert, Deny, Empty, SubtypeOf, TypeEq } from "./typeTesting";
 
-type TupleLength = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
+export type TupleLength = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15;
 
 export type Tuple<T, L extends TupleLength> = L extends 0
     ? [] | never[]
@@ -36,7 +36,14 @@ export type Tuple<T, L extends TupleLength> = L extends 0
     ? [T, T, T, T, T, T, T, T, T, T, T, T, T, T, T]
     : never;
 
+export type Head<T extends any[]> = T extends [infer H, infer _] ? H : never;
+
+type TestHead1 = Assert<TypeEq<Head<["cat", "dog"]>, "cat">>;
+type TestHead2 = Empty<Head<[]>>;
+
 export type Tail<T extends any[]> = T extends [any, ...infer Rest] ? Rest : never;
+
+export type HeadTail<T extends any[]> = T extends [infer Head, ...infer Tail] ? { head: Head; tail: Tail } : never;
 
 export type Predecessor<L extends TupleLength> = Tail<Tuple<any, L>>["length"];
 
@@ -63,15 +70,14 @@ type TestIntersectionOfTuple4 = Assert<TypeEq<IntersectionOfTuple<[{}, { foo: nu
 
 export type UnionOfTuple<T extends any[]> = T extends [infer U, ...infer Rest] ? U | UnionOfTuple<Rest> : true;
 
-
 // TODO: Move this to file
 // This includes both never[] and empty tuple [] types but not [never]
 // Note that an empty array is not an empty type since it has a value = [].
-type IsEmptyArray<T> = [T] extends [[never]] ? false :  [T] extends [never[]]  ? true : false
+type IsEmptyArray<T> = [T] extends [[never]] ? false : [T] extends [never[]] ? true : false;
 
-type TestIsEmptyArray1 = Deny<IsEmptyArray<[never]>>
-type TestIsEmptyArray2 = Deny<IsEmptyArray<[string]>>
-type TestIsEmptyArray3 = Deny<IsEmptyArray<string[]>>
-type TestIsEmptyArray4 = Assert<IsEmptyArray<[]>>
-type TestIsEmptyArray5 = Assert<IsEmptyArray<never[]>>
-type TestIsEmptyArray6 = Deny<IsEmptyArray<string>>
+type TestIsEmptyArray1 = Deny<IsEmptyArray<[never]>>;
+type TestIsEmptyArray2 = Deny<IsEmptyArray<[string]>>;
+type TestIsEmptyArray3 = Deny<IsEmptyArray<string[]>>;
+type TestIsEmptyArray4 = Assert<IsEmptyArray<[]>>;
+type TestIsEmptyArray5 = Assert<IsEmptyArray<never[]>>;
+type TestIsEmptyArray6 = Deny<IsEmptyArray<string>>;

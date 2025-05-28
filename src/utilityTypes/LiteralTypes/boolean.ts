@@ -13,13 +13,7 @@ export type BooleanTuple = TupleUpTo<boolean>;
 export type AllTrueTuple = TupleUpTo<true>;
 export type AllFalseTuple = TupleUpTo<false>;
 
-export type BooleanLiteralTuple<T extends unknown[], Check extends unknown[] = []> = T extends BooleanTuple
-    ? T extends [infer U, ...infer Rest]
-        ? BooleanLiteral<U> extends never
-            ? never
-            : BooleanLiteralTuple<Rest, [...Check, U]>
-        : Check
-    : never;
+export type BooleanLiteralTuple<T extends unknown[], Check extends unknown[] = []> = T extends BooleanTuple ? (T extends [infer U, ...infer Rest] ? (BooleanLiteral<U> extends never ? never : BooleanLiteralTuple<Rest, [...Check, U]>) : Check) : never;
 
 export type RemoveBoolean<T> = T extends boolean ? never : T;
 type TestRemoveBoolean1 = Assert<TypeEq<RemoveBoolean<true | string>, string>>;
@@ -39,12 +33,7 @@ type TestAnd1 = Deny<And<[false, true, true]>>;
 type TestAnd2 = Deny<And<[boolean, true]>>;
 type TestAnd3 = Assert<And<[true, true, true]>>;
 
-export type Or<T extends unknown[]> =
-T extends [infer Head, ...infer Rest] ?
-    true extends Head ?
-        true:
-        Or<Rest>:
-    false
+export type Or<T extends unknown[]> = T extends [infer Head, ...infer Rest] ? (true extends Head ? true : Or<Rest>) : false;
 
 type TestOr1 = Assert<Or<[false, true, true]>>;
 type TestOr2 = Assert<Or<[true, true, true]>>;
@@ -52,7 +41,6 @@ type TestOr3 = Assert<Or<[true, boolean]>>;
 type TestOr4 = Assert<Or<[false, boolean]>>;
 type TestOr6 = Deny<Or<[false, false]>>;
 type TestOr7 = Deny<Or<[false, false, false]>>;
-
 
 // This ensures the tuple passed is a BooleanLiteralTuple
 export type OrStrict<T extends BooleanTuple> = BooleanLiteralTuple<T> extends never ? false : T extends AllFalseTuple ? false : true;

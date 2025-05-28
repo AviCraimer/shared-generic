@@ -1,4 +1,4 @@
-import { Assert, Deny, TypeEq } from "./typeTesting";
+import { Assert, Deny, SubtypeOf, TypeEq } from "./typeTesting";
 
 // Switches from co-variant to contra-variant
 type Contra<T> = T extends any ? (arg: T) => void : never;
@@ -30,3 +30,35 @@ type testDisjointTriple5 = Assert<DisjointTriple<symbol, string, number>>;
 // Converts a Union to Tuple
 export type UnionToTuple<T> = PickOne<T> extends infer U ? (Exclude<T, U> extends never ? [T] : [...UnionToTuple<Exclude<T, U>>, U]) : never;
 // TODO: Add tests
+
+type Key = string | number | symbol;
+
+// Gets an type for an object with one or more keys in the provided union of keys
+export type OneOrMoreKeys<KeyUnion extends Key, Value = any> = (KeyUnion extends Key ? { [K in KeyUnion]: Value } : never) & { [J in KeyUnion]?: Value };
+
+// One key
+type TestOneOrMoreKeys1 = Assert<SubtypeOf<{ cat: number }, OneOrMoreKeys<"cat" | "dog">>>;
+
+// More than one key
+type TestOneOrMoreKeys2 = Assert<SubtypeOf<{ cat: number; dog: string; foo: number }, OneOrMoreKeys<"cat" | "dog">>>;
+
+// No Keys not allowed
+type TestOneOrMoreKeys3 = Deny<SubtypeOf<{ noCat: number }, OneOrMoreKeys<"cat" | "dog">>>;
+
+// Optional custom value type
+type TestOneOrMoreKeys4 = Assert<
+    TypeEq<
+        OneOrMoreKeys<"foo" | "bar", ["special"]>,
+        (
+            | {
+                  foo: ["special"];
+              }
+            | {
+                  bar: ["special"];
+              }
+        ) & {
+            foo?: ["special"];
+            bar?: ["special"];
+        }
+    >
+>;

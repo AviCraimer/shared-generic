@@ -25,10 +25,10 @@ term1.set("bar", 5);
 term2.set("bar", 5);
 term2.set("foo", 4);
 
-console.log("Test equality with JSON.stringify (expect false)");
+// console.log("Test equality with JSON.stringify (expect false)");
 // console.log(JSON.stringify(term1));
-console.log(JSON.stringify(term1) === JSON.stringify(term2));
+// console.log(JSON.stringify(term1) === JSON.stringify(term2));
 
-console.log("Test equality with object hash (expect true)");
+// console.log("Test equality with object hash (expect true)");
 
-console.log(hash(term1) === hash(term2)); // Outputs the hash value using SHA-1
+// console.log(hash(term1) === hash(term2)); // Outputs the hash value using SHA-1
