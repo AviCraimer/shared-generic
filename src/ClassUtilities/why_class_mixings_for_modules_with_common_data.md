@@ -357,4 +357,8 @@ This means when using the library in our app, we can initialize once to select w
 After writing the above essay, I was pointed to the Typescript Manual page on [class mixins](https://www.typescriptlang.org/docs/handbook/mixins.html) which gave me the solution I had been looking for.I came up with two different approaches for class composition. One, which I called `mixinClasses` is strictly additive on top of a base class (order invariant). The other, which is more general but has more complex type signatures and error messages, I called `composeClasses`.
 
 
+### New Thought on Compose Classes vs Mixin
 
+To think more about: It might make sense to use nested mixinClasses calls rather than composeClasses.
+    - The type safety on composeClasses seems limited by the fact that you can't get the full method type on the constraint .
+    - This will limit the ability to use methods of prior classes in the method definitions of later classes.

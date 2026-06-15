@@ -3,6 +3,7 @@
         "composite": true /* Enable constraints that allow a TypeScript project to be used with project references. */,
         "target": "ES2022" /* Set the JavaScript language version for emitted JavaScript and include compatible library declarations. */,
         "module": "CommonJS",
+        "types": ["jest"],
         "moduleResolution": "node",
         "allowSyntheticDefaultImports": true,
         "esModuleInterop": true /* Specify what module code is generated. */,
