@@ -5,6 +5,7 @@ const escapeRegExp = (str: string): string => str.replace(/[.*+?^${}()|[\]\\]/g,
 
 const joinRegexParts = (parts: string[]): string => parts.join("|");
 
+// Construsts a regex for matching the start of a string with one or more possibilities.
 export const startsWithRegex = (args: StringOrStrings): RegExp => {
     const parts = Array.isArray(args) ? args : args instanceof Set ? [...args] : [args];
     const regexStr = `^(${joinRegexParts(parts.map(escapeRegExp))})`;

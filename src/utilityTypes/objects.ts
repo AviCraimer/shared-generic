@@ -7,3 +7,12 @@ export type PickBroad<Obj extends {}, P extends OKey> = keyof Obj & P extends ne
 
 type TestPickBroad1 = Empty<PickBroad<{ cat: "foo" }, "dog">>;
 type TestPickBroad2 = Assert<TypeEq<PickBroad<{ cat: "foo"; bird: number }, "dog" | "cat">, { cat: "foo" }>>;
+
+export type Prettify<T> = T extends object ? { [K in keyof T]: Prettify<T[K]> } & {} : T;
+
+type TestPrettify1 = Prettify<{ foo: "cat" } & { bar: "dog" }>;
+type TestPrettify2 = Prettify<"cat" | "dog">;
+type TestPrettify3 = Prettify<{ foo: "cat"; baz: { foo: "cat" | "dog" } } & { bar: "dog"; baz: { foo: "dog" | "bird" } }>;
+type TestPrettify4 = Prettify<{ foo: "cat"; baz: { foo: "cat" } } & { bar: "dog"; baz: { foo: "dog" } }>;
+
+export type PrettifyShallow<T> = T extends object ? { [K in keyof T]: T[K] } & {} : T;

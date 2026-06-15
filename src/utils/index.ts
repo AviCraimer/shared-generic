@@ -1,6 +1,6 @@
 export { traverseDepthFirst } from "./objectTraversal";
 
-export { fMapSet } from "./fp";
+export { fMapSet } from "../FunctionalProgramming/fmaps";
 
 export { startsWithRegex, endsWithRegex } from "./regex";
 

@@ -1,9 +1,10 @@
-import { Assert, Deny, SubtypeOf, TypeEq } from "./typeTesting";
+import type { Assert, Deny, SubtypeOf, TypeEq } from "./typeTesting";
+import type { Prettify } from "./objects";
 
 // Switches from co-variant to contra-variant
-type Contra<T> = T extends any ? (arg: T) => void : never;
+export type Contra<T> = T extends any ? (arg: T) => void : never;
 
-type InferContra<T> = [T] extends [(arg: infer I) => void] ? I : never;
+export type InferContra<T> = [T] extends [(arg: infer I) => void] ? I : never;
 
 //Picks a single element from a union
 type PickOne<T> = InferContra<InferContra<Contra<Contra<T>>>>;
@@ -17,7 +18,14 @@ type TestDisjoint3 = Deny<Disjoint<"cat", string>>;
 // Even though never is a subtype of everything it has to be disjoint if you define disjointness by intersection.
 type TestDisjoint = Assert<Disjoint<never, "animal">>;
 
-export type DisjointTriple<T, S, U> = Disjoint<T, S> extends true ? (Disjoint<T, U> extends true ? (Disjoint<S, U> extends true ? true : false) : false) : false;
+export type DisjointTriple<T, S, U> =
+    Disjoint<T, S> extends true ?
+        Disjoint<T, U> extends true ?
+            Disjoint<S, U> extends true ?
+                true
+            :   false
+        :   false
+    :   false;
 
 type testDisjointTriple1 = Assert<DisjointTriple<"cat", "dog" | "animal", "bird">>;
 type testDisjointTriple2 = Deny<DisjointTriple<"cat", "dog" | "animal", "cat" | "bird">>;
@@ -28,7 +36,12 @@ type testDisjointTriple5 = Assert<DisjointTriple<symbol, string, number>>;
 // Note: If I need to test for mutual disjointness of more than 3 types I should make it take a tuple argument and use recursion. For now three is enough.
 
 // Converts a Union to Tuple
-export type UnionToTuple<T> = PickOne<T> extends infer U ? (Exclude<T, U> extends never ? [T] : [...UnionToTuple<Exclude<T, U>>, U]) : never;
+export type UnionToTuple<T> =
+    PickOne<T> extends infer U ?
+        Exclude<T, U> extends never ?
+            [T]
+        :   [...UnionToTuple<Exclude<T, U>>, U]
+    :   never;
 // TODO: Add tests
 
 type Key = string | number | symbol;
@@ -62,3 +75,8 @@ type TestOneOrMoreKeys4 = Assert<
         }
     >
 >;
+
+type UnionToIntersection<U> = Prettify<(U extends any ? (x: U) => void : never) extends (x: infer I) => void ? I : never>;
+
+type TestUnionToIntersection1 = UnionToIntersection<{ foo: { bar: string } } | { foo: { bar: "cat" | "dog" } }>;
+type TestUnionToIntersection2 = Deny<UnionToIntersection<"cat" | "dog">>;

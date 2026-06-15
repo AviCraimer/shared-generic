@@ -2,7 +2,7 @@ import { clone } from "lodash";
 
 // RelationMap mirrors the interface of a JS Map, but it maps a type A to the powerset of a type B, and also tracks the reverse relation from B to power-set A.
 
-import { fMapSet } from "../../utils/fp";
+import { fMapSet } from "../../FunctionalProgramming/fmaps";
 import { getPairSort, getOptionalSort } from "../../utils/sorting";
 
 const lookupSymbol = Symbol("RelationMap Lookup Key");
