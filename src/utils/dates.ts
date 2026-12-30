@@ -21,11 +21,16 @@ export const dateString = (year: number, month: number, day: number) => {
     return `${year}-${month}-${day}` as DateStringShort;
 };
 
+// JS parses ISO strings without a time (2011, 2011-07, 2011-07-04) as midnight UTC, not local time.
+const isoDateOnly = /^\d{4}(-\d{2}(-\d{2})?)?$/;
+
 // Gets a date string in a human readable format as July 4, 2011
 export const dateStringLong = (date: Date | string) => {
     const parsed = typeof date === "string" ? new Date(date) : date;
     if (isNaN(parsed.getTime())) {
         throw new Error(`dateStringLong: "${String(date)}" does not parse to a valid date`);
     }
-    return parsed.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) as DateStringLong;
+    // Format date-only strings in UTC so the calendar day doesn't shift in timezones behind UTC.
+    const timeZone = typeof date === "string" && isoDateOnly.test(date) ? { timeZone: "UTC" } : {};
+    return parsed.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", ...timeZone }) as DateStringLong;
 };

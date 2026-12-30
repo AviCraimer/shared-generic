@@ -1,5 +1,13 @@
-export type JSONReplacerFn = (this: any, key: string, value: any) => any;
-const standardReplacer: JSONReplacerFn = (key, value) => {
+// Needed to infer the overload definitions from the replacer argument to stringify.
+type StringifyReplacer = typeof JSON.stringify extends {
+    (value: any, replacer?: infer A, space?: any): string;
+    (value: any, replacer?: infer B, space?: any): string;
+} ? A | B : never
+
+
+//why is this iffered as (string | number)[] | null | undefined?
+
+const standardReplacer: StringifyReplacer = (key, value) => {
     if (value instanceof Map) {
         return { __type: "Map", value: [...value] }; // [[k, v], ...]
     }
@@ -18,21 +26,16 @@ const standardReviver: JSONReviverFn = (key, value) => {
 };
 
 const stringify: typeof JSON.stringify = (value, replacer?, space?) => {
-    let rep: JSONReplacerFn | undefined = undefined;
-    if (!replacer) {
-        rep = standardReplacer;
+    if (Array.isArray(replacer)) {
+        return JSON.stringify(value, replacer, space);              // array overload
     }
-
-    return JSON.stringify(value, rep, space);
+    return JSON.stringify(value, replacer ?? standardReplacer, space);  // function overload
 };
 
-const parse: typeof JSON.parse = (text, reviver?) => {
-    let rev: JSONReviverFn | undefined = undefined;
-    if (!reviver) {
-        rev = standardReviver;
-    }
 
-    return JSON.parse(text, rev);
+const parse: typeof JSON.parse = (text, reviver?) => {
+    // A custom reviver is used in place of the standard one.
+    return JSON.parse(text, reviver ?? standardReviver);
 };
 
 export const json: Pick<JSON, "parse" | "stringify"> = {
