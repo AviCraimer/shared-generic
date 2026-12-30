@@ -22,4 +22,10 @@ export const dateString = (year: number, month: number, day: number) => {
 };
 
 // Gets a date string in a human readable format as July 4, 2011
-export const dateStringLong = (date: Date) => date.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) as DateStringLong;
+export const dateStringLong = (date: Date | string) => {
+    const parsed = typeof date === "string" ? new Date(date) : date;
+    if (isNaN(parsed.getTime())) {
+        throw new Error(`dateStringLong: "${String(date)}" does not parse to a valid date`);
+    }
+    return parsed.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) as DateStringLong;
+};

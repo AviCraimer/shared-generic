@@ -15,3 +15,5 @@ export { getUniqueIntGenerator, getSequentialKey } from "./misc";
 export { DateTimeString, DateStringShort, DateStringLong, dateStringLong, dateTimeString, dateString, yyyymmdd } from "./dates";
 
 export { capitalize } from "./string";
+
+export { json, JSONReviverFn, JSONReplacerFn } from "./json";
