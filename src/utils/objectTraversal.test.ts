@@ -1,5 +1,5 @@
 import { TypeEq, Assert } from "./../utilityTypes/typeTesting";
-import { traverseDepthFirst } from "./objectTraversal";
+import { traverseBottomUp } from "./objectTraversal";
 
 type ChildrenTree = {
     order: number;
@@ -11,8 +11,8 @@ type ComponentsTree = {
     components: ComponentsTree[];
 };
 
-describe("traverseDepthFirst", () => {
-    const depthFirstTree: ChildrenTree = {
+describe("traverseBottomUp", () => {
+    const bottomUpTree: ChildrenTree = {
         order: 6,
         children: [
             {
@@ -29,7 +29,7 @@ describe("traverseDepthFirst", () => {
         ],
     };
 
-    const depthFirstComponentsTree: ComponentsTree = {
+    const bottomUpComponentsTree: ComponentsTree = {
         order: 6,
         components: [
             {
@@ -46,35 +46,35 @@ describe("traverseDepthFirst", () => {
         ],
     };
 
-    const depthFirstChildren = traverseDepthFirst("children");
+    const bottomUpChildren = traverseBottomUp("children");
     //Traversal function for "components" key
-    const depthFirstComponents = traverseDepthFirst("components");
+    const bottomUpComponents = traverseBottomUp("components");
 
     // Type level tests
-    type InferChildrenTree = Parameters<typeof depthFirstChildren<ChildrenTree>>[0];
-    type InferComponentsTree = Parameters<typeof depthFirstComponents<ComponentsTree>>[0];
+    type InferChildrenTree = Parameters<typeof bottomUpChildren<ChildrenTree>>[0];
+    type InferComponentsTree = Parameters<typeof bottomUpComponents<ComponentsTree>>[0];
     type Test1 = Assert<TypeEq<InferChildrenTree, ChildrenTree>>;
     type Test2 = Assert<TypeEq<InferComponentsTree, ComponentsTree>>;
 
-    test("should traverse the tree in depth-first order", () => {
+    test("should traverse the tree in bottom-up order", () => {
         const traversedNodes: [ChildrenTree, ChildrenTree | undefined][] = [];
         const sideEffect = (node: ChildrenTree, parent: ChildrenTree | undefined) => {
             traversedNodes.push([node, parent]);
         };
 
-        expect(depthFirstChildren(depthFirstTree, sideEffect)).toEqual(traversedNodes);
+        expect(bottomUpChildren(bottomUpTree, sideEffect)).toEqual(traversedNodes);
         expect(traversedNodes.map(([n]) => n.order)).toEqual([1, 2, 3, 4, 5, 6]);
 
         // Check it works for the tree using the alternative key "components"
-        expect(depthFirstComponents(depthFirstComponentsTree)).toEqual([1, 2, 3, 4, 5, 6]);
+        expect(bottomUpComponents(bottomUpComponentsTree).map(([n]) => n.order)).toEqual([1, 2, 3, 4, 5, 6]);
     });
 
     test("Correct ParentChild Relationships", () => {
-        const parentChildList = depthFirstChildren(depthFirstTree);
+        const parentChildList = bottomUpChildren(bottomUpTree);
 
         parentChildList.forEach(([node, parent]) => {
             // We exclude the root which has no parent.
-            if (node !== depthFirstTree) {
+            if (node !== bottomUpTree) {
                 expect(parent!.children.includes(node)).toBe(true);
             }
         });

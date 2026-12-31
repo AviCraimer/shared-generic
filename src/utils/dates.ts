@@ -1,7 +1,15 @@
-export type DateTimeString = string & { __brand__: "ISO Date-Time String. Used to create JS Date Object" };
+const dateTimeStringBrand = Symbol("is an ISO date-time string");
+const dateStringShortBrand = Symbol("is a short date string");
+const dateStringLongBrand = Symbol("is a long date string");
 
-export type DateStringShort = string & { __brand__: "Date String yyyymmdd" };
-export type DateStringLong = string & { __brand__: "Date String yyyymmdd" };
+/** ISO date-time string, used to create a JS Date object. */
+export type DateTimeString = string & { [dateTimeStringBrand]: typeof dateTimeStringBrand };
+
+/** Year, month and day separated by hyphens, e.g. "2011-07-04". */
+export type DateStringShort = string & { [dateStringShortBrand]: typeof dateStringShortBrand };
+
+/** Human readable date, e.g. "July 4, 2011". */
+export type DateStringLong = string & { [dateStringLongBrand]: typeof dateStringLongBrand };
 
 export const dateTimeString = (date: Date | DateTimeString = new Date()) => {
     return typeof date === "string" ? date : (date.toISOString() as DateTimeString);

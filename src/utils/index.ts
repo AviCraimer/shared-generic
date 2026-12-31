@@ -1,4 +1,4 @@
-export { traverseDepthFirst } from "./objectTraversal";
+export { traverseBottomUp } from "./objectTraversal";
 
 export { fMapSet } from "../FunctionalProgramming/fmaps";
 
