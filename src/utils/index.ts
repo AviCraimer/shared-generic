@@ -16,4 +16,4 @@ export { DateTimeString, DateStringShort, DateStringLong, dateStringLong, dateTi
 
 export { capitalize } from "./string";
 
-export { json, JSONReviverFn, JSONReplacerFn } from "./json";
+export { json, JSONReviverFn, JSONStringifyReplacer } from "./json";

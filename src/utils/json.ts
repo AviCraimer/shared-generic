@@ -1,5 +1,5 @@
 // Needed to infer the overload definitions from the replacer argument to stringify.
-type StringifyReplacer = typeof JSON.stringify extends {
+export type JSONStringifyReplacer = typeof JSON.stringify extends {
     (value: any, replacer?: infer A, space?: any): string;
     (value: any, replacer?: infer B, space?: any): string;
 } ? A | B : never
@@ -7,7 +7,7 @@ type StringifyReplacer = typeof JSON.stringify extends {
 
 //why is this iffered as (string | number)[] | null | undefined?
 
-const standardReplacer: StringifyReplacer = (key, value) => {
+const standardReplacer: JSONStringifyReplacer = (key, value) => {
     if (value instanceof Map) {
         return { __type: "Map", value: [...value] }; // [[k, v], ...]
     }
